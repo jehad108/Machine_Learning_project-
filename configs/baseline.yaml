@@ -1,0 +1,48 @@
+run_name: baseline_v1
+
+data:
+  processed_dir: data/processed/multibanfakedetect
+  text_col: text
+  image_col: image_path
+  label_col: label
+
+features:
+  text:
+    tfidf_word_max_features: 20000
+    tfidf_word_ngram_range: [1, 2]
+    tfidf_char_max_features: 20000
+    tfidf_char_ngram_range: [3, 5]
+  image:
+    backbone: resnet50          # frozen pretrained CNN used only as a feature extractor
+    pooled_dim: 2048
+
+models:
+  - name: logistic_regression
+    type: sklearn.linear_model.LogisticRegression
+    params: {max_iter: 1000, C: 1.0}
+  - name: naive_bayes
+    type: sklearn.naive_bayes.GaussianNB
+    params: {}
+  - name: linear_svm
+    type: sklearn.svm.LinearSVC
+    params: {C: 1.0}
+  - name: knn
+    type: sklearn.neighbors.KNeighborsClassifier
+    params: {n_neighbors: 15}
+  - name: random_forest
+    type: sklearn.ensemble.RandomForestClassifier
+    params: {n_estimators: 300, max_depth: null}
+  - name: xgboost
+    type: xgboost.XGBClassifier
+    params: {n_estimators: 300, max_depth: 6, learning_rate: 0.1, eval_metric: logloss}
+  - name: lightgbm
+    type: lightgbm.LGBMClassifier
+    params: {n_estimators: 300}
+
+ensemble:
+  enabled: true
+  method: voting          # voting | stacking
+  members: [logistic_regression, xgboost, linear_svm]
+
+seed: 42
+output_dir: experiments/baseline_v1

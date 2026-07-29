@@ -1,0 +1,26 @@
+run_name: finetune_adversarial_v1
+
+init_checkpoint: experiments/proposed_cross_attention_v1/best_model.pt
+
+data:
+  processed_dir: data/processed/banfakemm
+  text_col: text
+  image_col: image_path
+  label_col: label
+  max_text_len: 128
+  image_size: 224
+
+train:
+  batch_size: 16
+  grad_accum_steps: 2
+  epochs: 3
+  lr: 5.0e-6              # smaller LR than initial training to avoid catastrophic forgetting
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+  fp16: true
+  freeze_lower_n_layers: 8 # freeze more of the text encoder during adversarial fine-tuning
+  early_stopping_patience: 2
+  early_stopping_metric: val_macro_f1
+
+seed: 42
+output_dir: experiments/finetune_adversarial_v1

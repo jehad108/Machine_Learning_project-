@@ -1,0 +1,41 @@
+run_name: proposed_cross_attention_v1
+
+data:
+  processed_dir: data/processed/multibanfakedetect
+  text_col: text
+  image_col: image_path
+  label_col: label
+  max_text_len: 128
+  image_size: 224
+
+model:
+  text_encoder:
+    name: csebuetnlp/banglabert
+    freeze_lower_n_layers: 6      # Kaggle T4 memory lever, see implementation.md 2.1
+  vision_encoder:
+    name: resnet50
+    pretrained: true
+  d_model: 256
+  fusion:
+    n_heads: 8
+    n_layers: 1
+    dropout: 0.1
+  classifier:
+    hidden_dim: 128
+    n_classes: 2
+    dropout: 0.2
+
+train:
+  batch_size: 16
+  grad_accum_steps: 2
+  epochs: 10
+  lr: 2.0e-5
+  weight_decay: 0.01
+  warmup_ratio: 0.06
+  fp16: true
+  gradient_checkpointing: true
+  early_stopping_patience: 3
+  early_stopping_metric: val_macro_f1
+
+seed: 42
+output_dir: experiments/proposed_cross_attention_v1
